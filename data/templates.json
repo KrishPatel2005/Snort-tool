@@ -1,0 +1,184 @@
+{
+  "templates": [
+    {
+      "id": "sql_injection_basic",
+      "name": "SQL Injection - Basic OR Attack",
+      "description": "Detects basic SQL injection attempts using OR conditions",
+      "category": "web",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET any (msg:\"SQL Injection OR attack detected\"; content:\"' OR 1=1\"; nocase; fast_pattern; flow:established,to_server; classtype:web-application-attack; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["sql", "injection", "web", "database"]
+    },
+    {
+      "id": "sql_injection_union",
+      "name": "SQL Injection - UNION SELECT",
+      "description": "Detects SQL injection attempts using UNION SELECT statements",
+      "category": "web",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET any (msg:\"SQL Injection UNION SELECT attack\"; content:\"UNION\"; fast_pattern; content:\"SELECT\"; distance:0; within:50; nocase; flow:established,to_server; classtype:web-application-attack; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["sql", "injection", "union", "web"]
+    },
+    {
+      "id": "xss_script_tag",
+      "name": "Cross-Site Scripting - Script Tag",
+      "description": "Detects XSS attempts using script tags",
+      "category": "web",
+      "severity": "medium",
+      "rule": "alert tcp any any -> $HOME_NET 80 (msg:\"XSS attempt - script tag detected\"; content:\"<script\"; nocase; fast_pattern; flow:established,to_server; classtype:web-application-attack; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["xss", "script", "web", "javascript"]
+    },
+    {
+      "id": "directory_traversal",
+      "name": "Directory Traversal Attack",
+      "description": "Detects attempts to access files outside web root using ../ sequences",
+      "category": "web",
+      "severity": "medium",
+      "rule": "alert tcp any any -> $HOME_NET 80 (msg:\"Directory traversal attempt detected\"; content:\"../\"; fast_pattern; flow:established,to_server; classtype:web-application-attack; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["traversal", "directory", "web", "file"]
+    },
+    {
+      "id": "command_injection",
+      "name": "Command Injection - Linux Commands",
+      "description": "Detects command injection attempts targeting Linux systems",
+      "category": "web",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET any (msg:\"Command injection - Linux commands detected\"; content:\";cat /etc/passwd\"; fast_pattern; flow:established,to_server; classtype:web-application-attack; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["command", "injection", "linux", "web"]
+    },
+    {
+      "id": "ssh_brute_force",
+      "name": "SSH Brute Force Attack",
+      "description": "Detects multiple SSH connection attempts from same source",
+      "category": "network",
+      "severity": "medium",
+      "rule": "alert tcp any any -> $HOME_NET 22 (msg:\"SSH brute force attempt detected\"; flow:to_server; threshold:type both,track by_src,count 5,seconds 60; classtype:attempted-recon; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["ssh", "brute", "force", "authentication"]
+    },
+    {
+      "id": "port_scan_detection",
+      "name": "Port Scan Detection",
+      "description": "Detects TCP port scanning activity",
+      "category": "recon",
+      "severity": "medium",
+      "rule": "alert tcp any any -> $HOME_NET any (msg:\"Port scan detected\"; flags:S; threshold:type both,track by_src,count 10,seconds 5; classtype:attempted-recon; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["port", "scan", "reconnaissance", "tcp"]
+    },
+    {
+      "id": "icmp_ping_sweep",
+      "name": "ICMP Ping Sweep",
+      "description": "Detects network reconnaissance using ICMP ping sweeps",
+      "category": "recon",
+      "severity": "low",
+      "rule": "alert icmp any any -> $HOME_NET any (msg:\"ICMP ping sweep detected\"; threshold:type both,track by_src,count 10,seconds 5; classtype:attempted-recon; priority:3; sid:XXXX; rev:1;)",
+      "tags": ["icmp", "ping", "sweep", "reconnaissance"]
+    },
+    {
+      "id": "dns_tunneling",
+      "name": "DNS Tunneling Detection",
+      "description": "Detects suspicious DNS queries that may indicate tunneling",
+      "category": "network",
+      "severity": "medium",
+      "rule": "alert udp any any -> any 53 (msg:\"Suspicious DNS query - possible tunneling\"; content:\"|\"; fast_pattern; dsize:>100; classtype:policy-violation; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["dns", "tunneling", "exfiltration", "udp"]
+    },
+    {
+      "id": "malware_download",
+      "name": "Malware Download Detection",
+      "description": "Detects downloads of executable files from external sources",
+      "category": "malware",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET any (msg:\"Suspicious executable download detected\"; content:\".exe\"; fast_pattern; flow:from_server,established; classtype:trojan-activity; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["malware", "download", "executable", "trojan"]
+    },
+    {
+      "id": "botnet_communication",
+      "name": "Botnet Command & Control",
+      "description": "Detects potential botnet communication patterns",
+      "category": "malware",
+      "severity": "high",
+      "rule": "alert tcp $HOME_NET any -> any any (msg:\"Suspicious botnet communication detected\"; content:\"GET /bot/\"; fast_pattern; flow:established,to_server; classtype:trojan-activity; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["botnet", "c2", "malware", "communication"]
+    },
+    {
+      "id": "synflood_detection",
+      "name": "SYN Flood Attack",
+      "description": "Detects TCP SYN flood denial of service attacks",
+      "category": "dos",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET any (msg:\"SYN flood attack detected\"; flags:S; threshold:type both,track by_dst,count 100,seconds 1; classtype:attempted-dos; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["syn", "flood", "dos", "tcp"]
+    },
+    {
+      "id": "smtp_spam",
+      "name": "SMTP Spam Detection",
+      "description": "Detects spam emails through SMTP analysis",
+      "category": "network",
+      "severity": "low",
+      "rule": "alert tcp any any -> $HOME_NET 25 (msg:\"Spam email detected\"; content:\"Subject:\"; content:\"Urgent\"; distance:0; within:100; nocase; flow:established,to_server; classtype:policy-violation; priority:3; sid:XXXX; rev:1;)",
+      "tags": ["smtp", "spam", "email", "policy"]
+    },
+    {
+      "id": "ftp_brute_force",
+      "name": "FTP Brute Force Attack",
+      "description": "Detects brute force attacks against FTP services",
+      "category": "network",
+      "severity": "medium",
+      "rule": "alert tcp any any -> $HOME_NET 21 (msg:\"FTP brute force attempt\"; content:\"530 Login incorrect\"; fast_pattern; threshold:type both,track by_src,count 5,seconds 60; classtype:attempted-recon; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["ftp", "brute", "force", "authentication"]
+    },
+    {
+      "id": "web_shell_upload",
+      "name": "Web Shell Upload Detection",
+      "description": "Detects attempts to upload web shells",
+      "category": "web",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET 80 (msg:\"Web shell upload attempt detected\"; content:\"<?php\"; content:\"system(\"; distance:0; within:200; flow:established,to_server; classtype:web-application-attack; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["webshell", "upload", "php", "backdoor"]
+    },
+    {
+      "id": "ldap_injection",
+      "name": "LDAP Injection Attack",
+      "description": "Detects LDAP injection attempts",
+      "category": "web",
+      "severity": "medium",
+      "rule": "alert tcp any any -> $HOME_NET 389 (msg:\"LDAP injection attempt detected\"; content:\"*)(\"; fast_pattern; flow:established,to_server; classtype:web-application-attack; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["ldap", "injection", "directory", "authentication"]
+    },
+    {
+      "id": "file_inclusion",
+      "name": "Remote File Inclusion",
+      "description": "Detects remote file inclusion attempts",
+      "category": "web",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET 80 (msg:\"Remote file inclusion attempt\"; content:\"http://\"; content:\"include\"; distance:0; within:50; flow:established,to_server; classtype:web-application-attack; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["rfi", "inclusion", "web", "remote"]
+    },
+    {
+      "id": "credential_harvesting",
+      "name": "Credential Harvesting Detection",
+      "description": "Detects attempts to harvest user credentials",
+      "category": "web",
+      "severity": "high",
+      "rule": "alert tcp any any -> $HOME_NET 80 (msg:\"Credential harvesting attempt detected\"; content:\"password=\"; content:\"username=\"; distance:0; within:100; flow:established,to_server; classtype:attempted-recon; priority:1; sid:XXXX; rev:1;)",
+      "tags": ["credentials", "harvest", "password", "theft"]
+    },
+    {
+      "id": "telnet_access",
+      "name": "Telnet Access Detection",
+      "description": "Detects telnet connections (insecure protocol)",
+      "category": "network",
+      "severity": "medium",
+      "rule": "alert tcp any any -> $HOME_NET 23 (msg:\"Telnet connection detected - insecure protocol\"; flow:established,to_server; classtype:policy-violation; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["telnet", "insecure", "protocol", "policy"]
+    },
+    {
+      "id": "cryptocurrency_mining",
+      "name": "Cryptocurrency Mining Detection",
+      "description": "Detects cryptocurrency mining activity",
+      "category": "malware",
+      "severity": "medium",
+      "rule": "alert tcp $HOME_NET any -> any any (msg:\"Cryptocurrency mining detected\"; content:\"stratum+tcp://\"; fast_pattern; flow:established,to_server; classtype:trojan-activity; priority:2; sid:XXXX; rev:1;)",
+      "tags": ["crypto", "mining", "malware", "resource"]
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snort Rule Builder & Optimizer</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-shield-alt"></i> Snort Rule Builder & Optimizer</h1>
+            <p>Create and optimize Snort 3 rules with ease</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="builder">
+                <i class="fas fa-hammer"></i> Rule Builder
+            </button>
+            <button class="tab-btn" data-tab="optimizer">
+                <i class="fas fa-cog"></i> Rule Optimizer
+            </button>
+            <button class="tab-btn" data-tab="templates">
+                <i class="fas fa-book"></i> Templates
+            </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Rule Builder Tab -->
+            <div id="builder" class="tab-pane active">
+                <div class="builder-section">
+                    <h2>Build Your Snort Rule</h2>
+                    
+                    <!-- Rule Configuration Form -->
+                    <div class="form-grid">
+                        <!-- Basic Rule Info -->
+                        <div class="form-group">
+                            <label for="action">Action:</label>
+                            <select id="action">
+                                <option value="alert">alert</option>
+                                <option value="log">log</option>
+                                <option value="pass">pass</option>
+                                <option value="drop">drop</option>
+                                <option value="reject">reject</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="protocol">Protocol:</label>
+                            <select id="protocol">
+                                <option value="tcp">tcp</option>
+                                <option value="udp">udp</option>
+                                <option value="icmp">icmp</option>
+                                <option value="ip">ip</option>
+                            </select>
+                        </div>
+
+                        <!-- Source -->
+                        <div class="form-group">
+                            <label for="source-ip">Source IP:</label>
+                            <input type="text" id="source-ip" placeholder="any, 192.168.1.0/24, $HOME_NET" value="any">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="source-port">Source Port:</label>
+                            <input type="text" id="source-port" placeholder="any, 80, 1024:65535" value="any">
+                        </div>
+
+                        <!-- Direction -->
+                        <div class="form-group">
+                            <label for="direction">Direction:</label>
+                            <select id="direction">
+                                <option value="->">&rarr; (to destination)</option>
+                                <option value="<>">&harr; (bidirectional)</option>
+                            </select>
+                        </div>
+
+                        <!-- Destination -->
+                        <div class="form-group">
+                            <label for="dest-ip">Destination IP:</label>
+                            <input type="text" id="dest-ip" placeholder="any, $HOME_NET, !$HOME_NET" value="$HOME_NET">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dest-port">Destination Port:</label>
+                            <input type="text" id="dest-port" placeholder="any, 80, 443" value="any">
+                        </div>
+
+                        <!-- Rule Options -->
+                        <div class="form-group full-width">
+                            <label for="msg">Message:</label>
+                            <input type="text" id="msg" placeholder="Description of what this rule detects" value="">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sid">SID (Rule ID):</label>
+                            <input type="number" id="sid" placeholder="1000001" min="1000001" value="">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rev">Revision:</label>
+                            <input type="number" id="rev" placeholder="1" min="1" value="1">
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="advanced-section">
+                        <h3><i class="fas fa-caret-down"></i> Advanced Options</h3>
+                        <div class="advanced-content" style="display: none;">
+                            
+                            <!-- Content Matching -->
+                            <div class="form-group full-width">
+                                <label for="content">Content to Match:</label>
+                                <input type="text" id="content" placeholder="Text or pattern to detect in packets">
+                            </div>
+
+                            <!-- Checkboxes for common options -->
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" id="nocase"> Case insensitive (nocase)</label>
+                                <label><input type="checkbox" id="fast-pattern"> Fast pattern matching</label>
+                                <label><input type="checkbox" id="flow-established"> Established connections only</label>
+                                <label><input type="checkbox" id="flow-to-server"> Traffic to server</label>
+                            </div>
+
+                            <!-- Classification -->
+                            <div class="form-group">
+                                <label for="classtype">Classification:</label>
+                                <select id="classtype">
+                                    <option value="">None</option>
+                                    <option value="web-application-attack">Web Application Attack</option>
+                                    <option value="attempted-recon">Attempted Reconnaissance</option>
+                                    <option value="trojan-activity">Trojan Activity</option>
+                                    <option value="misc-attack">Misc Attack</option>
+                                    <option value="policy-violation">Policy Violation</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="priority">Priority:</label>
+                                <select id="priority">
+                                    <option value="">Default</option>
+                                    <option value="1">1 (High)</option>
+                                    <option value="2">2 (Medium)</option>
+                                    <option value="3">3 (Low)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generated Rule Display -->
+                    <div class="output-section">
+                        <h3>Generated Rule:</h3>
+                        <div class="rule-output">
+                            <textarea id="generated-rule" readonly placeholder="Your rule will appear here..."></textarea>
+                            <div class="output-buttons">
+                                <button id="copy-rule" class="btn btn-primary">
+                                    <i class="fas fa-copy"></i> Copy Rule
+                                </button>
+                                <button id="download-rule" class="btn btn-secondary">
+                                    <i class="fas fa-download"></i> Download .rules File
+                                </button>
+                                <button id="clear-builder" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rule Optimizer Tab -->
+            <div id="optimizer" class="tab-pane">
+                <div class="optimizer-section">
+                    <h2>Optimize Your Snort Rules</h2>
+                    
+                    <!-- Input Section -->
+                    <div class="input-section">
+                        <h3>Input Rules:</h3>
+                        <div class="input-methods">
+                            <button class="method-btn active" data-method="paste">
+                                <i class="fas fa-paste"></i> Paste Rules
+                            </button>
+                            <button class="method-btn" data-method="upload">
+                                <i class="fas fa-upload"></i> Upload File
+                            </button>
+                        </div>
+
+                        <!-- Paste Method -->
+                        <div id="paste-method" class="input-method active">
+                            <textarea id="rules-input" placeholder="Paste your Snort rules here...
+Example:
+alert tcp any any -> $HOME_NET 80 (msg:&quot;HTTP traffic&quot;; sid:1000001; rev:1;)
+alert icmp any any -> $HOME_NET any (msg:&quot;ICMP detected&quot;; sid:1000002; rev:1;)"></textarea>
+                        </div>
+
+                        <!-- Upload Method -->
+                        <div id="upload-method" class="input-method">
+                            <div class="upload-zone" id="upload-zone">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Drop your .rules file here or <span class="upload-link">click to browse</span></p>
+                                <input type="file" id="file-input" accept=".rules,.txt" hidden>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Optimization Options -->
+                    <div class="optimization-options">
+                        <h3>Optimization Options:</h3>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="opt-duplicates" checked> Remove duplicate rules</label>
+                            <label><input type="checkbox" id="opt-formatting" checked> Fix formatting and spacing</label>
+                            <label><input type="checkbox" id="opt-fast-pattern" checked> Suggest fast_pattern placement</label>
+                            <label><input type="checkbox" id="opt-sid-conflicts" checked> Check for SID conflicts</label>
+                            <label><input type="checkbox" id="opt-performance" checked> Performance recommendations</label>
+                        </div>
+
+                        <button id="optimize-btn" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Optimize Rules
+                        </button>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="results-section" style="display: none;">
+                        <h3>Optimization Results:</h3>
+                        
+                        <!-- Statistics -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number" id="original-count">0</div>
+                                <div class="stat-label">Original Rules</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="optimized-count">0</div>
+                                <div class="stat-label">Optimized Rules</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="duplicates-found">0</div>
+                                <div class="stat-label">Duplicates Removed</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="issues-found">0</div>
+                                <div class="stat-label">Issues Found</div>
+                            </div>
+                        </div>
+
+                        <!-- Issues List -->
+                        <div class="issues-section">
+                            <h4>Issues & Recommendations:</h4>
+                            <ul id="issues-list"></ul>
+                        </div>
+
+                        <!-- Optimized Rules Output -->
+                        <div class="output-section">
+                            <h4>Optimized Rules:</h4>
+                            <textarea id="optimized-output" readonly></textarea>
+                            <div class="output-buttons">
+                                <button id="copy-optimized" class="btn btn-primary">
+                                    <i class="fas fa-copy"></i> Copy Optimized Rules
+                                </button>
+                                <button id="download-optimized" class="btn btn-secondary">
+                                    <i class="fas fa-download"></i> Download Optimized .rules
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Tab -->
+            <div id="templates" class="tab-pane">
+                <div class="templates-section">
+                    <h2>Rule Templates</h2>
+                    <p>Select from pre-built rule templates for common threats:</p>
+                    
+                    <div class="template-categories">
+                        <button class="category-btn active" data-category="all">All Templates</button>
+                        <button class="category-btn" data-category="web">Web Attacks</button>
+                        <button class="category-btn" data-category="network">Network</button>
+                        <button class="category-btn" data-category="malware">Malware</button>
+                    </div>
+
+                    <div class="templates-grid" id="templates-grid">
+                        <!-- Templates will be loaded here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Snort Rule Builder. Built for the cybersecurity community.</p>
+        </div>
+    </footer>
+
+    <!-- Load JavaScript -->
+    <script src="js/constants.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/builder.js"></script>
+    <script src="js/optimizer.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
